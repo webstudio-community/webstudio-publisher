@@ -1328,7 +1328,7 @@ if (!patched_any) {
   await run(`docker build -t ${imageTag} .`, { DOCKER_BUILDKIT: "1" });
 };
 
-const publishBuildSsr = async ({ buildId }) => {
+const publishBuildSsr = async ({ buildId, formEmail }) => {
   log(`Starting Docker publish for build ${buildId}`);
 
   const { projectDomain: domain, customDomains } = await getProjectBuildInfo(buildId);
@@ -1413,8 +1413,13 @@ const publishBuildSsr = async ({ buildId }) => {
   // --init: npm as PID 1 ignores SIGTERM, so docker stop would wait 10 s.
   const containerName = `${imageName}-${Date.now().toString(36)}`;
   log(`Deploying container ${containerName}...`);
+  // `-e NAME` reads the value from the environment, so the token is never logged.
   await run(
-    `docker run -d --init --restart=unless-stopped --network=${DOCKER_NETWORK} --name ${containerName} -v ${imageName}-ipx-cache:/var/cache/ipx -e IPX_HTTP_ALLOW_ALL_DOMAINS=true ${imageName}`
+    `docker run -d --init --restart=unless-stopped --network=${DOCKER_NETWORK} --name ${containerName} -v ${imageName}-ipx-cache:/var/cache/ipx -e IPX_HTTP_ALLOW_ALL_DOMAINS=true -e FORM_EMAIL_URL -e FORM_EMAIL_TOKEN ${imageName}`,
+    {
+      FORM_EMAIL_URL: String(formEmail?.url ?? ""),
+      FORM_EMAIL_TOKEN: String(formEmail?.token ?? ""),
+    }
   );
 
   try {
@@ -2026,6 +2031,7 @@ const server = createServer(async (req, res) => {
               builderOrigin,
               coolifyWebhookUrl: input.coolifyWebhookUrl,
               coolifyWebhookToken: input.coolifyWebhookToken,
+              formEmail: input.formEmail,
             });
             await finishLogCapture(buildId, "succeeded", null);
           } catch (err) {

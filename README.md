@@ -36,7 +36,7 @@ SSR mode needs `/var/run/docker.sock` mounted.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `POST` | `/publish` | Body: `{ buildId, builderOrigin, renderMode: "ssg" \| "ssr", host: "local" \| "cloudflare" \| "ssh" \| "coolify" }`, plus `coolifyWebhookUrl` / `coolifyWebhookToken?` for Coolify. Legacy `buildMode` still accepted. Returns `{ success, logHandle }` |
+| `POST` | `/publish` | Body: `{ buildId, builderOrigin, renderMode: "ssg" \| "ssr", host: "local" \| "cloudflare" \| "ssh" \| "coolify" }`, plus `coolifyWebhookUrl` / `coolifyWebhookToken?` for Coolify and `formEmail?: { url, token }` for local SSR. Legacy `buildMode` still accepted. Returns `{ success, logHandle }` |
 | `GET` | `/logs/<buildId>` | Publish status and log (`?includeLog=true&cursor=…`, base64url chunks). Bearer token required |
 | `POST` | `/targets/ssh-setup` | Body: `{ domain, sshHost, sshUser, sshPath, sshPort?, sshPrivateKey, publicUrl? }` |
 | `POST` | `/unpublish` | Body: `{ domain }` |
@@ -74,6 +74,10 @@ leaves the Coolify app and the images in place.
 - Form submissions are allowed from the site's hostnames only
   (`allowedActionOrigins`). A custom domain added after a publish accepts forms
   after the next publish.
+- Form emails go through the builder's mail server. The builder sends
+  `formEmail` with each publish; the container gets it as `FORM_EMAIL_URL` and
+  `FORM_EMAIL_TOKEN`. On a remote Coolify, set both on the app: the builder's
+  Publish panel has them ready to copy.
 - Sites install `@webstudio-is/sdk-components-react-router` from npm, so the
   build patches it (`patch-navlink.cjs`): a `/#section` link is active only on
   that anchor. Nothing is written if the pattern is not found.
