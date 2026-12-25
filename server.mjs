@@ -1922,7 +1922,7 @@ const LEGACY_BUILD_MODE = {
 // null: planned target, answered 501 so the builder can tell it from a bad request.
 const RENDER_HOSTS = {
   "ssg:local": ({ buildId }) => publishBuild({ buildId }),
-  "ssr:local": ({ buildId }) => publishBuildSsr({ buildId }),
+  "ssr:local": ({ buildId, formEmail }) => publishBuildSsr({ buildId, formEmail }),
   "ssg:cloudflare": ({ buildId }) => publishBuildCloudflare({ buildId }),
   "ssg:ssh": ({ buildId }) => publishBuildSsh({ buildId }),
   "ssr:coolify": ({ buildId, coolifyWebhookUrl, coolifyWebhookToken }) =>
